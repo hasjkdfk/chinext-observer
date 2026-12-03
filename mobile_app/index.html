@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    >
+    <meta name="theme-color" content="#f4f1e8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#101612" media="(prefers-color-scheme: dark)">
+    <meta name="description" content="创业板指数、估值和吸引力历史分位">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="创业板观察">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+    <link rel="stylesheet" href="./styles.css">
+    <title>创业板观察</title>
+  </head>
+  <body>
+    <div class="page-glow page-glow-a" aria-hidden="true"></div>
+    <div class="page-glow page-glow-b" aria-hidden="true"></div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <h1>创业板观察</h1>
+            <p>估值、趋势与吸引力</p>
+          </div>
+        </div>
+        <button class="refresh-button" id="refreshButton" type="button">
+          <span class="refresh-icon" aria-hidden="true">↻</span>
+          <span>刷新</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="sync-strip" id="syncStrip" aria-live="polite">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="syncText">正在读取最近一次数据…</span>
+        </section>
+
+        <section class="hero-grid" aria-label="当前核心指标">
+          <article class="hero-card index-card">
+            <div class="eyebrow">创业板指</div>
+            <div class="hero-value tabular" id="indexValue">—</div>
+            <div class="hero-foot">
+              <span id="indexDate">数据加载中</span>
+              <span class="unit">点</span>
+            </div>
+          </article>
+
+          <article class="hero-card percentile-card">
+            <div class="eyebrow">吸引力历史分位</div>
+            <div class="hero-value tabular" id="percentileValue">—</div>
+            <div class="percentile-gauge" aria-hidden="true">
+              <span style="left: 10%"></span>
+              <span style="left: 50%"></span>
+              <span style="left: 90%"></span>
+              <i id="percentileMarker"></i>
+            </div>
+            <div class="hero-foot">
+              <span>吸引力得分 <b class="tabular" id="scoreValue">—</b></span>
+              <span id="percentileState">等待数据</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="chart-panel" aria-labelledby="chartTitle">
+          <div class="chart-heading">
+            <div>
+              <div class="eyebrow">历史走势</div>
+              <h2 id="chartTitle">指数与吸引力分位</h2>
+            </div>
+            <div class="segmented" role="group" aria-label="切换图表">
+              <button type="button" data-mode="overlay" aria-pressed="true">叠加</button>
+              <button type="button" data-mode="index" aria-pressed="false">指数</button>
+              <button type="button" data-mode="percentile" aria-pressed="false">分位</button>
+            </div>
+          </div>
+
+          <div class="chart-legend" id="chartLegend">
+            <span><i class="legend-line index"></i>创业板指数</span>
+            <span><i class="legend-line percentile"></i>历史百分位</span>
+          </div>
+
+          <div class="chart-wrap" id="chartWrap">
+            <svg
+              id="marketChart"
+              class="market-chart"
+              role="img"
+              aria-labelledby="marketChartTitle marketChartDesc"
+            ></svg>
+            <div class="chart-tooltip" id="chartTooltip" role="status"></div>
+          </div>
+
+          <div class="chart-foot">
+            <span>触摸或滑动图表查看具体日期</span>
+            <span id="chartRange">—</span>
+          </div>
+          <p class="sr-only" id="chartAnnouncement" aria-live="polite"></p>
+        </section>
+
+        <section class="factor-section" aria-labelledby="factorTitle">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">估值与位置</div>
+              <h2 id="factorTitle">具体数值</h2>
+            </div>
+            <span class="as-of" id="asOfValue">—</span>
+          </div>
+
+          <div class="detail-grid">
+            <article class="detail-item">
+              <span>PE</span>
+              <strong class="tabular" id="peValue">—</strong>
+              <small>市盈率</small>
+            </article>
+            <article class="detail-item">
+              <span>PB</span>
+              <strong class="tabular" id="pbValue">—</strong>
+              <small>市净率</small>
+            </article>
+            <article class="detail-item">
+              <span>股债利差</span>
+              <strong class="tabular" id="spreadValue">—</strong>
+              <small>百分点</small>
+            </article>
+            <article class="detail-item">
+              <span>10 年国债</span>
+              <strong class="tabular" id="bondValue">—</strong>
+              <small>到期收益率</small>
+            </article>
+            <article class="detail-item">
+              <span>MA120</span>
+              <strong class="tabular" id="maValue">—</strong>
+              <small>120 日均线</small>
+            </article>
+            <article class="detail-item">
+              <span>DI120</span>
+              <strong class="tabular" id="diValue">—</strong>
+              <small>均线偏离率</small>
+            </article>
+          </div>
+        </section>
+
+        <section class="score-section" aria-labelledby="scoreTitle">
+          <div class="section-heading compact">
+            <div>
+              <div class="eyebrow">标准化因子</div>
+              <h2 id="scoreTitle">吸引力拆解</h2>
+            </div>
+            <span class="score-chip tabular" id="scoreChip">—</span>
+          </div>
+
+          <div class="factor-bars">
+            <div class="factor-row">
+              <div class="factor-label">
+                <span>股债利差</span><b class="tabular" id="zSpreadValue">—</b>
+              </div>
+              <div class="factor-track"><i id="zSpreadBar"></i></div>
+              <small>权重 0.4 · 越高越好</small>
+            </div>
+            <div class="factor-row">
+              <div class="factor-label">
+                <span>PB</span><b class="tabular" id="zPbValue">—</b>
+              </div>
+              <div class="factor-track"><i class="negative" id="zPbBar"></i></div>
+              <small>权重 -0.3 · 越低越好</small>
+            </div>
+            <div class="factor-row">
+              <div class="factor-label">
+                <span>DI120</span><b class="tabular" id="zDiValue">—</b>
+              </div>
+              <div class="factor-track"><i class="negative" id="zDiBar"></i></div>
+              <small>权重 -0.3 · 越低于均线越好</small>
+            </div>
+          </div>
+        </section>
+
+        <details class="source-panel">
+          <summary>
+            <span>数据来源与更新时间</span>
+            <span class="source-count" id="sourceCount">—</span>
+          </summary>
+          <div class="source-list" id="sourceList"></div>
+          <p>
+            历史均值只使用当时以前的数据；三年滚动标准差至少需要 150 个周度观测。
+            百分位前 52 个评分仅用于冷启动。数据供研究使用，不构成投资建议。
+          </p>
+        </details>
+
+        <div class="error-banner" id="errorBanner" role="alert" hidden></div>
+
+        <footer>
+          <span>创业板观察 · 本地缓存优先</span>
+          <span id="buildStamp">—</span>
+        </footer>
+      </main>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
