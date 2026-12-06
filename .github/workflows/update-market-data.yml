@@ -17,8 +17,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: chi-next-mobile-pages
@@ -27,9 +25,6 @@ concurrency:
 jobs:
   update-and-deploy:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -53,19 +48,3 @@ jobs:
             git push
           fi
 
-      - uses: actions/configure-pages@v5
-      - name: Prepare static site
-        shell: bash
-        run: |
-          mkdir -p _site/data
-          cp mobile_app/index.html mobile_app/styles.css mobile_app/app.js mobile_app/sw.js \
-            mobile_app/manifest.webmanifest mobile_app/icon.svg mobile_app/icon-180.png \
-            mobile_app/icon-192.png mobile_app/icon-512.png _site/
-          cp mobile_app/data/app-data.json _site/data/
-          touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
