@@ -3,13 +3,17 @@ name: Update ChiNext mobile data
 on:
   workflow_dispatch:
   schedule:
-    - cron: "20 1-7 * * 1-5"
+    # Every 15 minutes from 09:00 through 15:45 China time, weekdays.
+    - cron: "*/15 1-7 * * 1-5"
+    # Catch late valuation or bond-yield publications at 08:10 and 16:10 China time.
+    - cron: "10 0,8 * * 2-6"
   push:
     branches: ["main"]
     paths:
       - "mobile_app/**"
       - "data/**"
       - "build_dynamic_factor_panel.py"
+      - ".github/workflows/**"
 
 permissions:
   contents: write
