@@ -590,7 +590,7 @@
   }
 
   async function fetchCachedData(force = false) {
-    const url = `${DATA_URL}?v=${force ? Date.now() : "initial"}`;
+    const url = `${DATA_URL}?v=${Date.now()}`;
     const response = await fetch(url, {
       cache: force ? "reload" : "no-store",
       headers: { Accept: "application/json" }

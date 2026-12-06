@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import copy
 import csv
 import json
 import math
@@ -527,6 +528,16 @@ def update(offline: bool = False) -> dict[str, Any]:
     series = build_percentile_series(panel)
     payload = build_app_payload(panel, series, statuses)
     APP_DATA.parent.mkdir(parents=True, exist_ok=True)
+    if APP_DATA.exists():
+        existing = json.loads(APP_DATA.read_text(encoding="utf-8"))
+        existing_without_timestamp = copy.deepcopy(existing)
+        payload_without_timestamp = copy.deepcopy(payload)
+        existing_without_timestamp.pop("generated_at", None)
+        payload_without_timestamp.pop("generated_at", None)
+        if payload_without_timestamp == existing_without_timestamp:
+            payload["generated_at"] = existing.get(
+                "generated_at", payload["generated_at"]
+            )
     temporary = APP_DATA.with_suffix(".json.tmp")
     temporary.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
