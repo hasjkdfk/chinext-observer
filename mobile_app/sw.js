@@ -1,4 +1,4 @@
-const CACHE_NAME = "chinext-observer-v2";
+const CACHE_NAME = "chinext-observer-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
